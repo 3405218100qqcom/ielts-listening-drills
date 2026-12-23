@@ -222,6 +222,12 @@
       border: 1px solid rgba(239, 68, 68, 0.4);
       color: #fecaca;
     }
+    .feedback.info {
+      display: block;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
     .transcript {
       margin-top: 8px;
       padding-top: 8px;
@@ -316,11 +322,11 @@
         <label>雅思实战干扰项设置</label>
         <label class="checkbox-row">
           <input type="checkbox" id="trapToggle" checked />
-          开启“中途改口”陷阱（35% 概率）
+          开启“中途改口”陷阱 (35%)
         </label>
         <label class="checkbox-row">
           <input type="checkbox" id="sentenceToggle" checked />
-          带完整句子语境（贴近真题）
+          带完整句子语境
         </label>
       </div>
       <div>
@@ -853,7 +859,9 @@
       document.getElementById("qTypeLabel").textContent = "题型：" + currentQ.type;
       document.getElementById("contextPrompt").textContent = currentQ.hint;
       document.getElementById("answerInput").value = "";
-      document.getElementById("feedbackBox").style.display = "none";
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback";
+      fb.innerHTML = "";
       document.getElementById("answerInput").focus();
 
       if (autoPlay) playCurrent(1.0);
@@ -901,6 +909,14 @@
       renderWeakSummary();
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function checkAnswer() {
       if (!currentQ) return;
       const rawUser = document.getElementById("answerInput").value.trim();
@@ -937,16 +953,16 @@
 
       if (isMatch) {
         fb.className = "feedback ok";
-        fb.innerHTML = `<strong>✅ 正确！</strong> 标准答案：<code>${currentQ.displayAnswer}</code>（再按 <kbd>Enter</kbd> 进入下一题）
-          <div class="transcript">录音原文：${currentQ.tts}</div>`;
+        fb.innerHTML = `<strong>✅ 正确！</strong> 标准答案：<code>${escapeHtml(currentQ.displayAnswer)}</code>（再按 <kbd>Enter</kbd> 进入下一题）
+          <div class="transcript">录音原文：${escapeHtml(currentQ.tts)}</div>`;
       } else {
         let extraTip = "";
         if (has24hAmPm) {
           extraTip = "<br><strong>⚠️ 致命格式坑</strong>：24小时制（如 15:30）绝对不能加 AM/PM！";
         }
         fb.className = "feedback err";
-        fb.innerHTML = `<strong>❌ 有偏差</strong> 你的答案：<code>${rawUser}</code> ｜ 标准答案：<code>${currentQ.displayAnswer}</code>${extraTip}
-          <div class="transcript">录音原文：${currentQ.tts}</div>`;
+        fb.innerHTML = `<strong>❌ 有偏差</strong> 你的答案：<code>${escapeHtml(rawUser)}</code> ｜ 标准答案：<code>${escapeHtml(currentQ.displayAnswer)}</code>${extraTip}
+          <div class="transcript">录音原文：${escapeHtml(currentQ.tts)}</div>`;
       }
     }
 
@@ -963,10 +979,10 @@
       el.innerHTML = errorHistory.slice(0, 20).map(item => `
         <div class="log-item">
           <div>
-            <span style="color:var(--muted)">[${item.type}]</span>
-            你写：<span class="tag-err">${item.yours}</span>
+            <span style="color:var(--muted)">[${escapeHtml(item.type)}]</span>
+            你写：<span class="tag-err">${escapeHtml(item.yours)}</span>
           </div>
-          <div>正解：<span class="tag-ok">${item.ans}</span></div>
+          <div>正解：<span class="tag-ok">${escapeHtml(item.ans)}</span></div>
         </div>
       `).join("");
     }
@@ -1033,10 +1049,11 @@
     document.getElementById("checkBtn").addEventListener("click", checkAnswer);
     document.getElementById("showAnswerBtn").addEventListener("click", () => {
       if (!currentQ) return;
+      checkedThisQ = true;
       const fb = document.getElementById("feedbackBox");
-      fb.className = "feedback err";
-      fb.innerHTML = `<strong>标准答案：</strong> <code>${currentQ.displayAnswer}</code>
-        <div class="transcript">录音原文：${currentQ.tts}</div>`;
+      fb.className = "feedback info";
+      fb.innerHTML = `<strong>👁 标准答案：</strong> <code>${escapeHtml(currentQ.displayAnswer)}</code>（按 <kbd>Enter</kbd> 或点「换一题」继续）
+        <div class="transcript">录音原文：${escapeHtml(currentQ.tts)}</div>`;
     });
 
     document.getElementById("answerInput").addEventListener("keydown", e => {
