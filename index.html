@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>雅思听力基础信息脱敏训练器 | 零重行者定制</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273449;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #f59e0b;
+      --border: #334155;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--accent);
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .grid-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      background: var(--card);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    select, input[type="range"] {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+    .prompt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .q-type {
+      font-size: 0.85rem;
+      color: var(--warn);
+      font-weight: 600;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .stats-bar strong { color: var(--text); }
+    .context-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.secondary:hover { border-color: var(--accent); }
+    .answer-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    #answerInput {
+      flex: 1;
+      min-width: 240px;
+      background: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 1.15rem;
+      font-family: var(--font-mono);
+      outline: none;
+    }
+    #answerInput:focus { border-color: var(--accent); }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      display: none;
+      font-size: 0.93rem;
+    }
+    .feedback.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+    }
+    .feedback.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+    .transcript {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .panel h3 {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    .log-list {
+      max-height: 250px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+    }
+    .log-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tag-err { color: var(--err); font-weight: 700; }
+    .tag-ok { color: var(--ok); font-weight: 700; }
+    .cheatsheet {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    .cheatsheet code {
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--warn);
+      font-family: var(--font-mono);
+    }
+    .voice-warn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      display: none;
+    }
+    kbd {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>雅思听力基础信息脱敏训练器</h1>
+        <div class="subtitle">专治“数字/字母/日期/拼写反射弧长” · 无限随机出题 · 支持 Edge 自然英音</div>
+      </div>
+      <div class="badge">建议用 Microsoft Edge 打开以启用免费真人级英音</div>
+    </header>
+
+    <div id="voiceWarn" class="voice-warn"></div>
+
+    <div class="grid-controls">
+      <div>
+        <label for="voiceSelect">朗读语音（优先选 en-GB 英音 / Natural）</label>
+        <select id="voiceSelect"></select>
+      </div>
+      <div>
+        <label for="rateRange">语速：<span id="rateLabel">1.00x</span>（建议熟了调到 1.15x）</label>
+        <input type="range" id="rateRange" min="0.75" max="1.35" step="0.05" value="1.0" />
+      </div>
+      <div>
+        <label>雅思实战干扰项设置</label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="trapToggle" checked />
+          开启“中途改口”陷阱（35% 概率）
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="sentenceToggle" checked />
+          带完整句子语境（贴近真题）
+        </label>
+      </div>
+      <div>
+        <label>快捷键提示</label>
+        <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
+          <kbd>Enter</kbd> 提交 / 下一题<br />
+          <kbd>Ctrl</kbd> + <kbd>Space</kbd> 重听一遍
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs" id="modeTabs">
+      <button class="tab-btn active" data-mode="mixed">综合闯关 (全部混考)</button>
+      <button class="tab-btn" data-mode="longnum">长数字 / 银行卡 / 订单号</button>
+      <button class="tab-btn" data-mode="alphanum">字母+数字 (航班/邮编/门牌)</button>
+      <button class="tab-btn" data-mode="spelling">人名 / 路名逐字母拼写</button>
+      <button class="tab-btn" data-mode="datetime">日期 / 月份 / 星期 / 时间</button>
+      <button class="tab-btn" data-mode="numbers">大数字 / 小数 / 分数 / -teen/-ty</button>
+    </div>
+
+    <div class="stage">
+      <div class="prompt-header">
+        <div class="q-type" id="qTypeLabel">题型：综合闯关</div>
+        <div class="stats-bar">
+          <span>已做: <strong id="totalCount">0</strong></span>
+          <span>正确: <strong id="correctCount" style="color:var(--ok)">0</strong></span>
+          <span>准确率: <strong id="accLabel">0%</strong></span>
+          <span>连对: <strong id="streakCount" style="color:var(--warn)">0</strong></span>
+        </div>
+      </div>
+
+      <div class="context-box" id="contextPrompt">
+        点击下方「播放题目」开始听写，听一半就可以开始下笔记录，不要等全部听完！
+      </div>
+
+      <div class="btn-row">
+        <button class="primary" id="playBtn">▶ 播放题目</button>
+        <button class="secondary" id="replaySlowBtn">🐢 慢速重听 (0.8x)</button>
+        <button class="secondary" id="nextBtn">⏭ 换一题</button>
+        <button class="secondary" id="showAnswerBtn">👁 直接看答案</button>
+      </div>
+
+      <div class="answer-row">
+        <input type="text" id="answerInput" placeholder="在此输入你听到的信息，回车提交..." autocomplete="off" spellcheck="false" />
+        <button class="primary" id="checkBtn">核对答案</button>
+      </div>
+
+      <div id="feedbackBox" class="feedback"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">近期错题本 & 高频踩坑字母/数字</h3>
+          <button class="secondary" id="clearLogBtn" style="padding:4px 10px; font-size:0.78rem;">清空记录</button>
+        </div>
+        <div id="weakSummary" style="font-size:0.84rem; color:var(--warn); margin-bottom:8px;">暂无错题记录，做几题会自动帮你定位易混字母或数字。</div>
+        <div class="log-list" id="errorLog"></div>
+      </div>
+
+      <div class="panel cheatsheet">
+        <h3>考场保命速记规则（结合何琼笔记）</h3>
+        <ul style="padding-left:18px; margin:0;">
+          <li><strong>月份先写数字</strong>：听到 October 先记 <code>10</code>，听到 Wednesday 记 <code>Wed</code>，最后检查抄卡再拼全称，防止漏听后面内容。</li>
+          <li><strong>时间不混制式</strong>：写了 <code>15:30</code> 绝对不要加 <code>P.M.</code>；只有 12 小时制写 <code>3:30 pm</code>。</li>
+          <li><strong>0 和 double</strong>：电话/卡号里的 <code>0</code> 常读作 <code>oh</code>，连续两个相同数字常读 <code>double</code>（如 <code>double three = 33</code>）。</li>
+          <li><strong>-teen vs -ty 听重音</strong>：<code>fifTEEN</code>（重音在后=15），<code>FIFty</code>（重音在前=50）。</li>
+          <li><strong>最易听混字母群</strong>：<code>A/H/J/K</code>、<code>E/G/I</code>、<code>B/D/P/T/V</code>、<code>M/N</code>、<code>R/L</code>、<code>U/W</code>。</li>
+          <li><strong>分块落笔</strong>：长订单号（如 <code>2411 33520</code>）听到前4位马上敲/写，利用说话人停顿换气跟上后半段。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const synth = window.speechSynthesis;
+    let voices = [];
+    let currentMode = "mixed";
+    let currentQ = null;
+    let checkedThisQ = false;
+    const STORAGE_KEY = "ielts_base_drills_v1";
+    let stats = { total: 0, correct: 0, streak: 0 };
+    let errorHistory = [];
+    let charMistakes = {};
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ stats, errorHistory: errorHistory.slice(0, 50), charMistakes }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.stats) stats = data.stats;
+        if (Array.isArray(data.errorHistory)) errorHistory = data.errorHistory;
+        if (data.charMistakes) charMistakes = data.charMistakes;
+      } catch (e) {}
+    }
+
+    function renderWeakSummary() {
+      const sorted = Object.entries(charMistakes).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (sorted.length > 0) {
+        document.getElementById("weakSummary").textContent =
+          "高频听错字符（重点盯防）：" + sorted.map(([ch, cnt]) => `${ch}(${cnt}次)`).join(" · ");
+      } else {
+        document.getElementById("weakSummary").textContent = "暂无错题记录，做几题会自动帮你定位易混字母或数字。";
+      }
+    }
+
+    const MONTHS = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const SURNAMES = [
+      "Thomson", "Thompson", "Lazzlow", "Matthews", "Richardson", "Kensington",
+      "Whitaker", "Callaghan", "Pendleton", "Galloway", "Harrington", "Vandenberg",
+      "Ackerman", "Berridge", "Cunningham", "Fitzgerald", "MacDonald", "Warrington",
+      "Stanhope", "Aldridge", "Chalmers", "Greenwood", "Pemberton", "Jarratt"
+    ];
+    const STREETS = [
+      "Ashford", "Cavendish", "Waverley", "Hawthorne", "Kingsway", "Brampton",
+      "Wellington", "Highfield", "Linden", "Gloucester", "Leicester", "Worcester",
+      "Kensington", "Pembroke", "Meadows", "Oakridge", "Chestnut", "Sycamore"
+    ];
+    const STREET_TYPES = ["Road", "Street", "Avenue", "Lane", "Drive", "Crescent"];
+    const HARD_LETTERS = ["A", "H", "J", "K", "E", "G", "I", "M", "N", "B", "D", "P", "T", "V", "R", "L", "U", "W", "C", "S", "X", "Z"];
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // 保留大写字母原样，结合拼读上下文让英音 TTS 准确按字母名朗读（避免把 ay 误读成 /aɪ/）
+    function letterToTts(ch) {
+      return ch.toUpperCase();
+    }
+
+    // 把数字串转换成接近真题英音习惯的读法（支持 oh 和 double）
+    function digitsToTts(digitStr, allowDouble = true) {
+      const chars = digitStr.split("");
+      const parts = [];
+      for (let i = 0; i < chars.length; i++) {
+        if (allowDouble && i + 1 < chars.length && chars[i] === chars[i + 1] && Math.random() < 0.65) {
+          const word = chars[i] === "0" ? "oh" : chars[i];
+          parts.push("double " + word);
+          i++;
+        } else {
+          if (chars[i] === "0" && Math.random() < 0.75) {
+            parts.push("oh");
+          } else {
+            parts.push(chars[i]);
+          }
+        }
+      }
+      return parts.join(", ");
+    }
+
+    function ordinalWord(n) {
+      const special = {
+        1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth",
+        6: "sixth", 7: "seventh", 8: "eighth", 9: "ninth", 10: "tenth",
+        11: "eleventh", 12: "twelfth", 13: "thirteenth", 14: "fourteenth", 15: "fifteenth",
+        16: "sixteenth", 17: "seventeenth", 18: "eighteenth", 19: "nineteenth", 20: "twentieth",
+        21: "twenty-first", 22: "twenty-second", 23: "twenty-third", 24: "twenty-fourth", 25: "twenty-fifth",
+        26: "twenty-sixth", 27: "twenty-seventh", 28: "twenty-eighth", 29: "twenty-ninth", 30: "thirtieth",
+        31: "thirty-first"
+      };
+      return special[n] || String(n);
+    }
+
+    function spellWordTts(word) {
+      const chars = word.split("");
+      const parts = [];
+      for (let i = 0; i < chars.length; i++) {
+        if (i + 1 < chars.length && chars[i].toUpperCase() === chars[i + 1].toUpperCase() && Math.random() < 0.75) {
+          parts.push("double " + letterToTts(chars[i]));
+          i++;
+        } else {
+          parts.push(letterToTts(chars[i]));
+        }
+      }
+      return parts.join(", ");
+    }
+
+    function generateLongNumQuestion(useTrap, useSentence) {
+      const styles = ["card16", "order9", "phone10", "ref8"];
+      const st = pick(styles);
+      let raw = "";
+      let groups = [];
+      let label = "";
+
+      if (st === "card16") {
+        label = "信用卡/卡号 (16位分段)";
+        for (let g = 0; g < 4; g++) {
+          let chunk = "";
+          for (let i = 0; i < 4; i++) chunk += randInt(0, 9);
+          groups.push(chunk);
+        }
+        raw = groups.join(" ");
+      } else if (st === "order9") {
+        label = "网购订单号 / 账户ID";
+        const g1 = String(randInt(1000, 9999));
+        const g2 = String(randInt(10000, 99999));
+        groups = [g1, g2];
+        raw = g1 + " " + g2;
+      } else if (st === "phone10") {
+        label = "英式联系电话";
+        const g1 = "0" + randInt(100, 999);
+        const g2 = String(randInt(100, 999));
+        const g3 = String(randInt(1000, 9999));
+        groups = [g1, g2, g3];
+        raw = groups.join(" ");
+      } else {
+        label = "8位参考编号 (Reference No.)";
+        const g1 = String(randInt(1000, 9999));
+        const g2 = String(randInt(1000, 9999));
+        groups = [g1, g2];
+        raw = g1 + " " + g2;
+      }
+
+      const spokenChunks = groups.map(g => digitsToTts(g, true));
+      let ttsMain = spokenChunks.join(". ... ");
+
+      let trapNote = "";
+      if (useTrap && Math.random() < 0.35) {
+        const wrongLast = String(randInt(10, 99));
+        const wrongFirst = groups.slice(0, -1).map(g => digitsToTts(g, true)).join(". ... ");
+        ttsMain = `${wrongFirst}. ... ${digitsToTts(wrongLast + "00", false)}. Oh, sorry, I misread the last digits. The full number is ${ttsMain}`;
+        trapNote = "（含中途改口）";
+      }
+
+      const tts = useSentence
+        ? `Right, let me check that for you. The reference number is ${ttsMain}.`
+        : ttsMain;
+
+      return {
+        type: `长数字 / 编号 ${trapNote}`,
+        hint: `提示：请听写出完整的【${label}】，听到前几组即可先写！`,
+        accepted: [raw, raw.replace(/\s+/g, "")],
+        displayAnswer: raw,
+        tts,
+        compareMode: "digits"
+      };
+    }
+
+    function generateAlphaNumQuestion(useTrap, useSentence) {
+      const sub = pick(["flight", "postcode", "door"]);
+      let ans = "";
+      let ttsMain = "";
+      let hint = "";
+      let alt = [];
+
+      if (sub === "flight") {
+        const l1 = pick(HARD_LETTERS);
+        const l2 = pick(HARD_LETTERS);
+        const num = String(randInt(100, 999));
+        ans = `${l1}${l2}${num}`;
+        alt = [ans, `${l1}${l2} ${num}`];
+        hint = "提示：请听写【航班号 / 会员代码】（2个字母 + 3位数字）";
+        ttsMain = `${letterToTts(l1)}, ${letterToTts(l2)}, ${digitsToTts(num, true)}`;
+        if (useTrap && Math.random() < 0.35) {
+          const wrongL2 = pick(HARD_LETTERS.filter(x => x !== l2));
+          ttsMain = `${letterToTts(l1)}, ${letterToTts(wrongL2)}, ${digitsToTts(num, false)} — wait, sorry, not ${letterToTts(wrongL2)}, it's ${letterToTts(l2)}. So that's ${ttsMain}`;
+        }
+      } else if (sub === "postcode") {
+        const a1 = pick(HARD_LETTERS);
+        const a2 = pick(HARD_LETTERS);
+        const n1 = randInt(1, 9);
+        const n2 = randInt(1, 9);
+        const b1 = pick(HARD_LETTERS);
+        const b2 = pick(HARD_LETTERS);
+        ans = `${a1}${a2}${n1} ${n2}${b1}${b2}`;
+        alt = [ans, ans.replace(/\s+/g, "")];
+        hint = "提示：请听写【英国邮编 Postcode】（格式如 SW1 2AA）";
+        ttsMain = `${letterToTts(a1)}, ${letterToTts(a2)}, ${n1}. ... ${n2}, ${letterToTts(b1)}, ${letterToTts(b2)}`;
+        if (useTrap && Math.random() < 0.35) {
+          const wb = pick(HARD_LETTERS.filter(x => x !== b1));
+          ttsMain = `${letterToTts(a1)}, ${letterToTts(a2)}, ${n1}, ${n2}, ${letterToTts(wb)}, ${letterToTts(b2)}. Oh, excuse me, ${letterToTts(b1)} as in bravo, not ${letterToTts(wb)}. So ${ttsMain}`;
+        }
+      } else {
+        const num = randInt(11, 299);
+        const l = pick(["A", "B", "C", "D", "E", "G", "H", "J"]);
+        const street = pick(STREETS);
+        const stype = pick(STREET_TYPES);
+        ans = `${num}${l} ${street} ${stype}`;
+        alt = [ans, `${num} ${l} ${street} ${stype}`];
+        hint = "提示：请听写【门牌号 + 完整街道名】（注意英文从小到大顺序）";
+        ttsMain = `${num} ${letterToTts(l)}, ${street} ${stype}. That's ${street}, spelt ${spellWordTts(street)}, ${stype}`;
+      }
+
+      const tts = useSentence
+        ? `Please note down the code, spelt: ${ttsMain}.`
+        : `Code: ${ttsMain}.`;
+
+      return {
+        type: "字母与数字混合",
+        hint,
+        accepted: alt,
+        displayAnswer: ans,
+        tts,
+        compareMode: "alphanum"
+      };
+    }
+
+    function generateSpellingQuestion(useTrap, useSentence) {
+      const name = pick(SURNAMES);
+      let ttsMain = `${name}. That is spelt ${spellWordTts(name)}.`;
+
+      if (useTrap && Math.random() < 0.35) {
+        const idx = randInt(1, Math.max(1, name.length - 2));
+        const realChar = name[idx].toUpperCase();
+        const fakeChar = pick(HARD_LETTERS.filter(c => c !== realChar));
+        const wrongSpelling = spellWordTts(name.slice(0, idx) + fakeChar + name.slice(idx + 1));
+        ttsMain = `${name}. Let me spell that: ${wrongSpelling} — oh, sorry, not ${letterToTts(fakeChar)}, it's ${letterToTts(realChar)}. Let me repeat: ${spellWordTts(name)}.`;
+      }
+
+      const tts = useSentence
+        ? `My surname is ${ttsMain}`
+        : ttsMain;
+
+      return {
+        type: "人名/专有名词拼写",
+        hint: "提示：请听写【人名/姓氏】全拼（留意 double 字母和中途纠错）",
+        accepted: [name],
+        displayAnswer: name,
+        tts,
+        compareMode: "text"
+      };
+    }
+
+    function generateDateTimeQuestion(useTrap, useSentence) {
+      const kind = pick(["date", "time", "daymonth"]);
+      if (kind === "date") {
+        const mIdx = randInt(0, 11);
+        const month = MONTHS[mIdx];
+        const day = randInt(1, 28);
+        const ord = ordinalWord(day);
+        let ttsMain = `the ${ord} of ${month}`;
+        if (Math.random() < 0.4) ttsMain = `${month} the ${ord}`;
+
+        let finalDay = day;
+        let finalMonth = month;
+        if (useTrap && Math.random() < 0.35) {
+          const fakeDay = day === 13 ? 30 : (day === 15 ? 5 : randInt(1, 28));
+          ttsMain = `the ${ordinalWord(fakeDay)} of ${month} — actually, wait, I'm busy then. Let's make it the ${ord} of ${month}.`;
+        }
+
+        const accepted = [
+          `${finalDay} ${finalMonth}`,
+          `${finalDay}th ${finalMonth}`,
+          `${finalDay}st ${finalMonth}`,
+          `${finalDay}nd ${finalMonth}`,
+          `${finalDay}rd ${finalMonth}`,
+          `${finalMonth} ${finalDay}`,
+          `${finalMonth} ${finalDay}th`,
+          `${finalMonth} ${finalDay}st`,
+          `${finalMonth} ${finalDay}nd`,
+          `${finalMonth} ${finalDay}rd`
+        ];
+
+        const tts = useSentence ? `We have scheduled the appointment for ${ttsMain}.` : ttsMain;
+        return {
+          type: "日期与月份听写",
+          hint: "提示：请听写【日期与月份】（如 17 October；不要只写 17/10 以防美英制混淆）",
+          accepted,
+          displayAnswer: `${finalDay} ${finalMonth}`,
+          tts,
+          compareMode: "text"
+        };
+      } else if (kind === "time") {
+        const templates = [
+          { h: 5, m: 10, tts: "ten past five", ans: ["5:10", "5.10", "05:10", "17:10", "5:10 am", "5:10 pm"] },
+          { h: 9, m: 45, tts: "a quarter to ten", ans: ["9:45", "9.45", "09:45", "21:45", "9:45 am", "9:45 pm"] },
+          { h: 9, m: 45, tts: "fifteen to ten", ans: ["9:45", "9.45", "09:45", "21:45", "9:45 am", "9:45 pm"] },
+          { h: 12, m: 30, tts: "half past twelve", ans: ["12:30", "12.30", "12:30 pm"] },
+          { h: 3, m: 30, tts: "three thirty in the afternoon", ans: ["3:30 pm", "3.30 pm", "3:30pm", "15:30", "15.30"], ban24pm: true },
+          { h: 6, m: 15, tts: "a quarter past six in the evening", ans: ["6:15 pm", "6.15 pm", "6:15pm", "18:15", "18.15"], ban24pm: true },
+          { h: 10, m: 20, tts: "twenty past ten in the morning", ans: ["10:20", "10.20", "10:20 am", "10:20am"] },
+          { h: 7, m: 40, tts: "twenty to eight", ans: ["7:40", "7.40", "07:40", "19:40", "7:40 am", "7:40 pm"] }
+        ];
+        const t = pick(templates);
+        let ttsMain = t.tts;
+        if (useTrap && Math.random() < 0.3) {
+          ttsMain = `ten o'clock — sorry, my mistake, it starts at ${t.tts}`;
+        }
+        const tts = useSentence ? `The session begins at ${ttsMain}.` : ttsMain;
+        return {
+          type: "时间表达 (past/to/am/pm)",
+          hint: "提示：请写出准确数字时间（如 9:45 或 15:30；若写 24小时制切勿加 pm！）",
+          accepted: t.ans,
+          displayAnswer: t.ans[0],
+          tts,
+          compareMode: "time"
+        };
+      } else {
+        const wd = pick(WEEKDAYS);
+        const m = pick(MONTHS);
+        let ttsMain = `${wd} in ${m}`;
+        if (useTrap && Math.random() < 0.3) {
+          const fakeWd = pick(WEEKDAYS.filter(w => w !== wd));
+          ttsMain = `${fakeWd} — no, sorry, ${wd} in ${m}`;
+        }
+        const tts = useSentence ? `We usually hold the seminar every ${ttsMain}.` : ttsMain;
+        return {
+          type: "星期 + 月份拼写",
+          hint: "提示：请拼写听到的【星期 月份】（全拼，例如 Thursday October）",
+          accepted: [`${wd} ${m}`, `${wd}, ${m}`, `${wd} in ${m}`],
+          displayAnswer: `${wd} ${m}`,
+          tts,
+          compareMode: "text"
+        };
+      }
+    }
+
+    function generateNumbersQuestion(useTrap, useSentence) {
+      const sub = pick(["teenty", "decimal", "fraction", "bignum", "currency"]);
+      if (sub === "teenty") {
+        const pairs = [
+          [13, 30], [14, 40], [15, 50], [16, 60], [17, 70], [18, 80], [19, 90]
+        ];
+        const pair = pick(pairs);
+        const val = pick(pair);
+        let ttsMain = `${val} students`;
+        if (useTrap && Math.random() < 0.3) {
+          const other = pair[0] === val ? pair[1] : pair[0];
+          ttsMain = `${other} — no, wait, ${val} students`;
+        }
+        const tts = useSentence ? `We currently have ${ttsMain} registered for the workshop.` : String(val);
+        return {
+          type: "-teen 与 -ty 辨音",
+          hint: "提示：只听并写出数字（区分 13/30, 15/50 等重音位置）",
+          accepted: [String(val)],
+          displayAnswer: String(val),
+          tts,
+          compareMode: "digits"
+        };
+      } else if (sub === "decimal") {
+        const whole = randInt(1, 99);
+        const d1 = randInt(0, 9);
+        const d2 = randInt(1, 9);
+        const val = `${whole}.${d1}${d2}`;
+        const d1w = d1 === 0 ? "zero" : String(d1);
+        const ttsMain = `${whole} point ${d1w} ${d2}`;
+        const tts = useSentence ? `The average reading is ${ttsMain} percent.` : ttsMain;
+        return {
+          type: "小数读法",
+          hint: "提示：请听写听到的【小数数字】（如 13.87）",
+          accepted: [val, `${val}%`],
+          displayAnswer: val,
+          tts,
+          compareMode: "exact"
+        };
+      } else if (sub === "fraction") {
+        const fracs = [
+          { ans: "2/3", tts: "two thirds" },
+          { ans: "3/4", tts: "three quarters" },
+          { ans: "1/3", tts: "a third" },
+          { ans: "2/5", tts: "two fifths" },
+          { ans: "3/5", tts: "three fifths" },
+          { ans: "1/4", tts: "a quarter" },
+          { ans: "5/8", tts: "five eighths" }
+        ];
+        const f = pick(fracs);
+        const tts = useSentence ? `Nearly ${f.tts} of the respondents agreed.` : f.tts;
+        return {
+          type: "分数表达",
+          hint: "提示：请用斜杠写出听到的分数（如 2/3）或英文拼写",
+          accepted: [f.ans, f.tts],
+          displayAnswer: f.ans,
+          tts,
+          compareMode: "text"
+        };
+      } else if (sub === "bignum") {
+        const variants = [
+          { ans: "1500", alt: ["1,500", "1500"], tts: "fifteen hundred" },
+          { ans: "321000", alt: ["321,000", "321000"], tts: "three hundred and twenty-one thousand" },
+          { ans: "2450000", alt: ["2,450,000", "2450000", "2.45 million"], tts: "two million, four hundred and fifty thousand" },
+          { ans: "48500", alt: ["48,500", "48500"], tts: "forty-eight thousand, five hundred" },
+          { ans: "1200000", alt: ["1,200,000", "1200000", "1.2 million"], tts: "one point two million" }
+        ];
+        const v = pick(variants);
+        const tts = useSentence ? `The total budget has reached ${v.tts} pounds.` : v.tts;
+        return {
+          type: "大数字读写与千位分隔",
+          hint: "提示：请写出准确数字（可用逗号分隔也可以不写，如 321000）",
+          accepted: v.alt,
+          displayAnswer: v.alt[0],
+          tts,
+          compareMode: "bignum"
+        };
+      } else {
+        const pounds = randInt(12, 290);
+        const pence = pick(["50", "25", "75", "80", "00"]);
+        const ans = pence === "00" ? `${pounds}` : `${pounds}.${pence}`;
+        const ttsVal = pence === "00" ? `${pounds} pounds` : `${pounds} pounds ${pence}`;
+        const tts = useSentence ? `The annual membership fee is ${ttsVal}.` : ttsVal;
+        return {
+          type: "货币与价格听写",
+          hint: "提示：写出数字价格即可（带不带 £ 符号皆可，如 45.50）",
+          accepted: [ans, `£${ans}`, `$${ans}`, `${ans} pounds`],
+          displayAnswer: `£${ans}`,
+          tts,
+          compareMode: "currency"
+        };
+      }
+    }
+
+    function nextQuestion(autoPlay = false) {
+      const useTrap = document.getElementById("trapToggle").checked;
+      const useSentence = document.getElementById("sentenceToggle").checked;
+
+      let mode = currentMode;
+      if (mode === "mixed") {
+        mode = pick(["longnum", "alphanum", "spelling", "datetime", "numbers"]);
+      }
+
+      if (mode === "longnum") currentQ = generateLongNumQuestion(useTrap, useSentence);
+      else if (mode === "alphanum") currentQ = generateAlphaNumQuestion(useTrap, useSentence);
+      else if (mode === "spelling") currentQ = generateSpellingQuestion(useTrap, useSentence);
+      else if (mode === "datetime") currentQ = generateDateTimeQuestion(useTrap, useSentence);
+      else currentQ = generateNumbersQuestion(useTrap, useSentence);
+
+      checkedThisQ = false;
+      document.getElementById("qTypeLabel").textContent = "题型：" + currentQ.type;
+      document.getElementById("contextPrompt").textContent = currentQ.hint;
+      document.getElementById("answerInput").value = "";
+      document.getElementById("feedbackBox").style.display = "none";
+      document.getElementById("answerInput").focus();
+
+      if (autoPlay) playCurrent(1.0);
+    }
+
+    function playCurrent(rateMult = 1.0) {
+      if (!currentQ) nextQuestion(false);
+      synth.cancel();
+      const utter = new SpeechSynthesisUtterance(currentQ.tts);
+      const selectedIdx = document.getElementById("voiceSelect").value;
+      if (voices[selectedIdx]) {
+        utter.voice = voices[selectedIdx];
+      }
+      const baseRate = parseFloat(document.getElementById("rateRange").value);
+      utter.rate = Math.max(0.5, Math.min(2.0, baseRate * rateMult));
+      synth.speak(utter);
+    }
+
+    function normalizeStr(s, mode) {
+      let x = s.trim().toLowerCase().replace(/\s+/g, " ");
+      if (mode === "digits" || mode === "bignum") {
+        return x.replace(/[\s,]/g, "");
+      }
+      if (mode === "alphanum") {
+        return x.replace(/\s+/g, "");
+      }
+      if (mode === "currency") {
+        return x.replace(/[£$,\s]/g, "").replace(/pounds?/, "");
+      }
+      if (mode === "time") {
+        return x.replace(/\./g, ":").replace(/\s+/g, "");
+      }
+      return x;
+    }
+
+    function recordCharDiff(expected, got) {
+      const e = expected.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const g = got.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      for (let i = 0; i < e.length; i++) {
+        if (g[i] !== e[i]) {
+          const key = e[i];
+          charMistakes[key] = (charMistakes[key] || 0) + 1;
+        }
+      }
+      renderWeakSummary();
+    }
+
+    function checkAnswer() {
+      if (!currentQ) return;
+      const rawUser = document.getElementById("answerInput").value.trim();
+      if (!rawUser) return;
+
+      const fb = document.getElementById("feedbackBox");
+      const mode = currentQ.compareMode;
+
+      // 专门抓 24 小时制混用 A.M./P.M. 的致命格式坑
+      const has24hAmPm = /\b(1[3-9]|2[0-3])[:.]\d{2}\s*(am|pm|a\.m\.|p\.m\.)\b/i.test(rawUser);
+
+      const userNorm = normalizeStr(rawUser, mode);
+      const isMatch = !has24hAmPm && currentQ.accepted.some(ans => normalizeStr(ans, mode) === userNorm);
+
+      if (!checkedThisQ) {
+        stats.total += 1;
+        if (isMatch) {
+          stats.correct += 1;
+          stats.streak += 1;
+        } else {
+          stats.streak = 0;
+          recordCharDiff(currentQ.displayAnswer, rawUser);
+          errorHistory.unshift({
+            type: currentQ.type,
+            yours: rawUser,
+            ans: currentQ.displayAnswer
+          });
+          renderErrors();
+        }
+        checkedThisQ = true;
+        updateStats();
+        saveState();
+      }
+
+      if (isMatch) {
+        fb.className = "feedback ok";
+        fb.innerHTML = `<strong>✅ 正确！</strong> 标准答案：<code>${currentQ.displayAnswer}</code>（再按 <kbd>Enter</kbd> 进入下一题）
+          <div class="transcript">录音原文：${currentQ.tts}</div>`;
+      } else {
+        let extraTip = "";
+        if (has24hAmPm) {
+          extraTip = "<br><strong>⚠️ 致命格式坑</strong>：24小时制（如 15:30）绝对不能加 AM/PM！";
+        }
+        fb.className = "feedback err";
+        fb.innerHTML = `<strong>❌ 有偏差</strong> 你的答案：<code>${rawUser}</code> ｜ 标准答案：<code>${currentQ.displayAnswer}</code>${extraTip}
+          <div class="transcript">录音原文：${currentQ.tts}</div>`;
+      }
+    }
+
+    function updateStats() {
+      document.getElementById("totalCount").textContent = stats.total;
+      document.getElementById("correctCount").textContent = stats.correct;
+      document.getElementById("streakCount").textContent = stats.streak;
+      const acc = stats.total === 0 ? 0 : Math.round((stats.correct / stats.total) * 100);
+      document.getElementById("accLabel").textContent = acc + "%";
+    }
+
+    function renderErrors() {
+      const el = document.getElementById("errorLog");
+      el.innerHTML = errorHistory.slice(0, 20).map(item => `
+        <div class="log-item">
+          <div>
+            <span style="color:var(--muted)">[${item.type}]</span>
+            你写：<span class="tag-err">${item.yours}</span>
+          </div>
+          <div>正解：<span class="tag-ok">${item.ans}</span></div>
+        </div>
+      `).join("");
+    }
+
+    function loadVoices() {
+      voices = synth.getVoices().filter(v => v.lang.startsWith("en"));
+      const sel = document.getElementById("voiceSelect");
+      const warn = document.getElementById("voiceWarn");
+
+      if (voices.length === 0) {
+        warn.style.display = "block";
+        warn.textContent = "未检测到英文语音引擎。请使用 Windows 版 Microsoft Edge 或 Chrome 浏览器打开本页面。";
+        return;
+      }
+
+      // 优先排 en-GB Natural，其次 en-AU，再次 en-GB，最后其他 en
+      voices.sort((a, b) => {
+        const score = v => {
+          let s = 0;
+          if (v.lang.includes("GB")) s += 100;
+          else if (v.lang.includes("AU")) s += 70;
+          if (v.name.includes("Natural") || v.name.includes("Online")) s += 50;
+          if (v.name.includes("Sonia") || v.name.includes("Libby") || v.name.includes("Ryan")) s += 20;
+          return s;
+        };
+        return score(b) - score(a);
+      });
+
+      sel.innerHTML = voices.map((v, idx) =>
+        `<option value="${idx}">${v.name} (${v.lang})</option>`
+      ).join("");
+
+      const hasGb = voices.some(v => v.lang.includes("GB"));
+      if (!hasGb) {
+        warn.style.display = "block";
+        warn.textContent = "当前浏览器仅检测到非英音本地包（如美音 Zira/David）。建议用 Microsoft Edge 浏览器打开本页面，可免费使用 Microsoft Sonia / Libby 自然英音！";
+      } else {
+        warn.style.display = "none";
+      }
+    }
+
+    loadVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    // UI 事件绑定
+    document.getElementById("rateRange").addEventListener("input", e => {
+      document.getElementById("rateLabel").textContent = parseFloat(e.target.value).toFixed(2) + "x";
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        nextQuestion(false);
+      });
+    });
+
+    document.getElementById("playBtn").addEventListener("click", () => playCurrent(1.0));
+    document.getElementById("replaySlowBtn").addEventListener("click", () => playCurrent(0.8));
+    document.getElementById("nextBtn").addEventListener("click", () => nextQuestion(true));
+    document.getElementById("checkBtn").addEventListener("click", checkAnswer);
+    document.getElementById("showAnswerBtn").addEventListener("click", () => {
+      if (!currentQ) return;
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback err";
+      fb.innerHTML = `<strong>标准答案：</strong> <code>${currentQ.displayAnswer}</code>
+        <div class="transcript">录音原文：${currentQ.tts}</div>`;
+    });
+
+    document.getElementById("answerInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (!checkedThisQ && document.getElementById("answerInput").value.trim() !== "") {
+          checkAnswer();
+        } else if (checkedThisQ) {
+          nextQuestion(true);
+        }
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.ctrlKey && e.code === "Space") {
+        e.preventDefault();
+        playCurrent(1.0);
+      }
+    });
+
+    document.getElementById("clearLogBtn").addEventListener("click", () => {
+      stats = { total: 0, correct: 0, streak: 0 };
+      errorHistory = [];
+      charMistakes = {};
+      saveState();
+      updateStats();
+      renderErrors();
+      renderWeakSummary();
+    });
+
+    loadState();
+    updateStats();
+    renderErrors();
+    renderWeakSummary();
+    nextQuestion(false);
+  </script>
+</body>
+</html>
