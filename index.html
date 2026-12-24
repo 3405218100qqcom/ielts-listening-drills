@@ -85,6 +85,14 @@
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 0.9rem;
+      accent-color: var(--accent);
+      color-scheme: dark;
+    }
+    input[type="range"] {
+      padding: 6px 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
     }
     .checkbox-row {
       display: flex;
@@ -98,6 +106,8 @@
       width: 16px;
       height: 16px;
       cursor: pointer;
+      accent-color: var(--accent);
+      color-scheme: dark;
     }
     .tabs {
       display: flex;
@@ -304,7 +314,7 @@
         <h1>雅思听力基础信息脱敏训练器</h1>
         <div class="subtitle">专治“数字/字母/日期/拼写反射弧长” · 无限随机出题 · 支持 Edge 自然英音</div>
       </div>
-      <div class="badge">建议用 Microsoft Edge 打开以启用免费真人级英音</div>
+      <div class="badge">v1.2 · 支持 Edge 自然英音 & 离线自动兜底</div>
     </header>
 
     <div id="voiceWarn" class="voice-warn"></div>
@@ -867,17 +877,88 @@
       if (autoPlay) playCurrent(1.0);
     }
 
-    function playCurrent(rateMult = 1.0) {
+    let speechFallbackTimer = null;
+    window._activeUtterance = null;
+
+    function playCurrent(rateMult = 1.0, forceLocalFallback = false) {
       if (!currentQ) nextQuestion(false);
-      synth.cancel();
-      const utter = new SpeechSynthesisUtterance(currentQ.tts);
-      const selectedIdx = document.getElementById("voiceSelect").value;
-      if (voices[selectedIdx]) {
-        utter.voice = voices[selectedIdx];
+      if (speechFallbackTimer) {
+        clearTimeout(speechFallbackTimer);
+        speechFallbackTimer = null;
       }
-      const baseRate = parseFloat(document.getElementById("rateRange").value);
-      utter.rate = Math.max(0.5, Math.min(2.0, baseRate * rateMult));
-      synth.speak(utter);
+
+      const playBtn = document.getElementById("playBtn");
+      const warn = document.getElementById("voiceWarn");
+      const sel = document.getElementById("voiceSelect");
+
+      if (voices.length === 0) {
+        loadVoices();
+      }
+
+      synth.cancel();
+      if (synth.paused) synth.resume();
+
+      let voiceToUse = voices[sel.value] || null;
+      if (forceLocalFallback) {
+        const localIdx = voices.findIndex(v => v.localService && !v.name.includes("Online"));
+        if (localIdx >= 0) {
+          sel.value = String(localIdx);
+          voiceToUse = voices[localIdx];
+          warn.style.display = "block";
+          warn.textContent = `当前网络无法连接微软在线自然音，已自动为你切换为本机离线语音（${voiceToUse.name}），确保稳定发声！`;
+        } else {
+          voiceToUse = null;
+        }
+      }
+
+      setTimeout(() => {
+        const utter = new SpeechSynthesisUtterance(currentQ.tts);
+        window._activeUtterance = utter;
+        if (voiceToUse) {
+          utter.voice = voiceToUse;
+          utter.lang = voiceToUse.lang || "en-GB";
+        } else {
+          utter.lang = "en-GB";
+        }
+        const baseRate = parseFloat(document.getElementById("rateRange").value);
+        utter.rate = Math.max(0.5, Math.min(2.0, baseRate * rateMult));
+
+        let started = false;
+        playBtn.textContent = "🔊 正在加载/朗读...";
+
+        utter.onstart = () => {
+          started = true;
+          if (speechFallbackTimer) {
+            clearTimeout(speechFallbackTimer);
+            speechFallbackTimer = null;
+          }
+          playBtn.textContent = "🔊 朗读中...";
+        };
+
+        utter.onend = () => {
+          playBtn.textContent = "▶ 播放题目";
+        };
+
+        utter.onerror = () => {
+          playBtn.textContent = "▶ 播放题目";
+          if (!forceLocalFallback && voiceToUse && (!voiceToUse.localService || voiceToUse.name.includes("Online"))) {
+            playCurrent(rateMult, true);
+          }
+        };
+
+        // 如果选的是在线云端语音，2.5秒内没出声自动降级到本机离线语音
+        if (!forceLocalFallback && voiceToUse && (!voiceToUse.localService || voiceToUse.name.includes("Online"))) {
+          speechFallbackTimer = setTimeout(() => {
+            if (!started) {
+              synth.cancel();
+              playCurrent(rateMult, true);
+            }
+          }, 2500);
+        }
+
+        if (synth.paused) synth.resume();
+        synth.speak(utter);
+      }, 60);
     }
 
     function normalizeStr(s, mode) {
@@ -998,22 +1079,25 @@
         return;
       }
 
-      // 优先排 en-GB Natural，其次 en-AU，再次 en-GB，最后其他 en
+      // 优先排 en-GB Natural，其次 en-AU，再次 en-US，把非英澳美口音（如 en-HK/en-IN）排后面
       voices.sort((a, b) => {
         const score = v => {
           let s = 0;
-          if (v.lang.includes("GB")) s += 100;
-          else if (v.lang.includes("AU")) s += 70;
-          if (v.name.includes("Natural") || v.name.includes("Online")) s += 50;
-          if (v.name.includes("Sonia") || v.name.includes("Libby") || v.name.includes("Ryan")) s += 20;
+          if (v.lang.includes("GB")) s += 120;
+          else if (v.lang.includes("AU")) s += 90;
+          else if (v.lang.includes("US")) s += 60;
+          if (v.name.includes("Natural") || v.name.includes("Online")) s += 30;
+          if (v.name.includes("Sonia") || v.name.includes("Libby") || v.name.includes("Ryan")) s += 25;
+          if (v.localService && !v.name.includes("Online")) s += 10;
           return s;
         };
         return score(b) - score(a);
       });
 
-      sel.innerHTML = voices.map((v, idx) =>
-        `<option value="${idx}">${v.name} (${v.lang})</option>`
-      ).join("");
+      sel.innerHTML = voices.map((v, idx) => {
+        const tag = (!v.localService || v.name.includes("Online")) ? "[在线]" : "[离线稳响]";
+        return `<option value="${idx}">${tag} ${v.name} (${v.lang})</option>`;
+      }).join("");
 
       const hasGb = voices.some(v => v.lang.includes("GB"));
       if (!hasGb) {
