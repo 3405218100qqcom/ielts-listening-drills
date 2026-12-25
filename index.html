@@ -263,7 +263,7 @@
       color: var(--accent);
     }
     .log-list {
-      max-height: 250px;
+      max-height: 290px;
       overflow-y: auto;
       font-size: 0.85rem;
     }
@@ -272,7 +272,108 @@
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+    .log-item:hover {
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .log-item.reviewing {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
+    .log-item.mastered {
+      opacity: 0.65;
+    }
+    .log-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .log-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .mini-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .mini-btn.danger:hover {
+      border-color: var(--err);
+      color: var(--err);
+    }
+    .review-tab {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+    .review-tab.active {
+      background: var(--warn);
+      color: #0b1120;
+      border-color: var(--warn);
+    }
+    .status-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-right: 4px;
+      font-weight: 600;
+    }
+    .status-pill.pending {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+    .status-pill.done {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+    }
+    .masked-ans {
+      color: var(--muted);
+      letter-spacing: 2px;
+      user-select: none;
+    }
+    .panel-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .panel-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .panel-filters label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+      cursor: pointer;
+      color: #cbd5e1;
+      font-size: 0.8rem;
+    }
+    .panel-filters input {
+      accent-color: var(--accent);
+      cursor: pointer;
     }
     .tag-err { color: var(--err); font-weight: 700; }
     .tag-ok { color: var(--ok); font-weight: 700; }
@@ -314,7 +415,7 @@
         <h1>雅思听力基础信息脱敏训练器</h1>
         <div class="subtitle">专治“数字/字母/日期/拼写反射弧长” · 无限随机出题 · 支持 Edge 自然英音</div>
       </div>
-      <div class="badge">v1.2 · 支持 Edge 自然英音 & 离线自动兜底</div>
+      <div class="badge">v1.3 · 支持错题点选复习 & 离线自动兜底</div>
     </header>
 
     <div id="voiceWarn" class="voice-warn"></div>
@@ -355,6 +456,7 @@
       <button class="tab-btn" data-mode="spelling">人名 / 路名逐字母拼写</button>
       <button class="tab-btn" data-mode="datetime">日期 / 月份 / 星期 / 时间</button>
       <button class="tab-btn" data-mode="numbers">大数字 / 小数 / 分数 / -teen/-ty</button>
+      <button class="tab-btn review-tab" data-mode="review" id="reviewTabBtn">📌 错题复习本 (<span id="reviewPendingCount">0</span>)</button>
     </div>
 
     <div class="stage">
@@ -389,9 +491,13 @@
 
     <div class="two-col">
       <div class="panel">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="margin:0;">近期错题本 & 高频踩坑字母/数字</h3>
+        <div class="panel-toolbar">
+          <h3 style="margin:0;">近期错题本（点击任意错题即可重听复习）</h3>
           <button class="secondary" id="clearLogBtn" style="padding:4px 10px; font-size:0.78rem;">清空记录</button>
+        </div>
+        <div class="panel-filters">
+          <label><input type="checkbox" id="hideAnsToggle" checked /> 🙈 复习时隐藏正解防偷瞄</label>
+          <label><input type="checkbox" id="onlyPendingToggle" /> 只看待复习</label>
         </div>
         <div id="weakSummary" style="font-size:0.84rem; color:var(--warn); margin-bottom:8px;">暂无错题记录，做几题会自动帮你定位易混字母或数字。</div>
         <div class="log-list" id="errorLog"></div>
@@ -416,6 +522,7 @@
     let voices = [];
     let currentMode = "mixed";
     let currentQ = null;
+    let activeReviewId = null;
     let checkedThisQ = false;
     const STORAGE_KEY = "ielts_base_drills_v1";
     let stats = { total: 0, correct: 0, streak: 0 };
@@ -424,8 +531,30 @@
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ stats, errorHistory: errorHistory.slice(0, 50), charMistakes }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ stats, errorHistory: errorHistory.slice(0, 200), charMistakes }));
       } catch (e) {}
+    }
+
+    function normalizeErrorItem(item, idx = 0) {
+      const id = item.id || `legacy_${idx}_${item.ans || ""}`;
+      const question = item.question && item.question.tts ? item.question : {
+        type: item.type || "历史错题",
+        hint: "提示：历史错题重听复习（请写出听到的信息）",
+        accepted: [item.ans || ""],
+        displayAnswer: item.ans || "",
+        tts: item.ans || "",
+        compareMode: "text"
+      };
+      return {
+        id,
+        type: item.type || question.type,
+        yours: item.yours || "",
+        ans: item.ans || question.displayAnswer,
+        question,
+        mastered: Boolean(item.mastered),
+        reviewedCount: item.reviewedCount || 0,
+        createdAt: item.createdAt || Date.now()
+      };
     }
 
     function loadState() {
@@ -434,7 +563,9 @@
         if (!raw) return;
         const data = JSON.parse(raw);
         if (data.stats) stats = data.stats;
-        if (Array.isArray(data.errorHistory)) errorHistory = data.errorHistory;
+        if (Array.isArray(data.errorHistory)) {
+          errorHistory = data.errorHistory.map((item, idx) => normalizeErrorItem(item, idx));
+        }
         if (data.charMistakes) charMistakes = data.charMistakes;
       } catch (e) {}
     }
@@ -850,7 +981,71 @@
       }
     }
 
+    function getPendingMistakes() {
+      return errorHistory.filter(item => !item.mastered);
+    }
+
+    function reviewMistake(id, autoPlay = true) {
+      const item = errorHistory.find(x => x.id === id);
+      if (!item) return;
+      activeReviewId = item.id;
+      currentQ = item.question;
+      checkedThisQ = false;
+
+      document.getElementById("qTypeLabel").textContent = "📌 [错题复习] 题型：" + currentQ.type;
+      document.getElementById("contextPrompt").textContent =
+        `${currentQ.hint}（上次误写：${item.yours}，再听一遍写对即可斩题！）`;
+      document.getElementById("answerInput").value = "";
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback";
+      fb.innerHTML = "";
+      renderErrors();
+
+      const stage = document.querySelector(".stage");
+      if (stage) stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      document.getElementById("answerInput").focus();
+
+      if (autoPlay) playCurrent(1.0);
+    }
+
+    function deleteMistake(id) {
+      errorHistory = errorHistory.filter(x => x.id !== id);
+      if (activeReviewId === id) {
+        activeReviewId = null;
+        if (currentMode === "review") nextQuestion(false);
+      }
+      saveState();
+      renderErrors();
+    }
+
     function nextQuestion(autoPlay = false) {
+      if (currentMode === "review") {
+        const pending = getPendingMistakes();
+        if (pending.length === 0) {
+          activeReviewId = null;
+          currentQ = null;
+          checkedThisQ = false;
+          document.getElementById("qTypeLabel").textContent = "📌 错题复习本（已全部清空）";
+          document.getElementById("contextPrompt").textContent =
+            "🎉 太棒了！当前没有待复习的错题。可以切回其他题型继续刷题，或在下方错题本点击“已斩”记录再次重温。";
+          document.getElementById("answerInput").value = "";
+          const fb = document.getElementById("feedbackBox");
+          fb.className = "feedback";
+          fb.innerHTML = "";
+          renderErrors();
+          return;
+        }
+        // 尽量切到与当前不同的下一道待复习错题
+        let nextItem = pending[0];
+        if (activeReviewId && pending.length > 1) {
+          const curIdx = pending.findIndex(x => x.id === activeReviewId);
+          nextItem = pending[(curIdx + 1) % pending.length];
+        }
+        reviewMistake(nextItem.id, autoPlay);
+        return;
+      }
+
+      activeReviewId = null;
       const useTrap = document.getElementById("trapToggle").checked;
       const useSentence = document.getElementById("sentenceToggle").checked;
 
@@ -872,6 +1067,7 @@
       const fb = document.getElementById("feedbackBox");
       fb.className = "feedback";
       fb.innerHTML = "";
+      renderErrors();
       document.getElementById("answerInput").focus();
 
       if (autoPlay) playCurrent(1.0);
@@ -881,7 +1077,10 @@
     window._activeUtterance = null;
 
     function playCurrent(rateMult = 1.0, forceLocalFallback = false) {
-      if (!currentQ) nextQuestion(false);
+      if (!currentQ) {
+        nextQuestion(false);
+        if (!currentQ) return;
+      }
       if (speechFallbackTimer) {
         clearTimeout(speechFallbackTimer);
         speechFallbackTimer = null;
@@ -1012,29 +1211,53 @@
       const userNorm = normalizeStr(rawUser, mode);
       const isMatch = !has24hAmPm && currentQ.accepted.some(ans => normalizeStr(ans, mode) === userNorm);
 
+      let masteredJustNow = false;
       if (!checkedThisQ) {
         stats.total += 1;
         if (isMatch) {
           stats.correct += 1;
           stats.streak += 1;
+          if (activeReviewId) {
+            const target = errorHistory.find(x => x.id === activeReviewId);
+            if (target) {
+              target.mastered = true;
+              target.reviewedCount = (target.reviewedCount || 0) + 1;
+              masteredJustNow = true;
+            }
+          }
         } else {
           stats.streak = 0;
           recordCharDiff(currentQ.displayAnswer, rawUser);
-          errorHistory.unshift({
-            type: currentQ.type,
-            yours: rawUser,
-            ans: currentQ.displayAnswer
-          });
-          renderErrors();
+          if (activeReviewId) {
+            const target = errorHistory.find(x => x.id === activeReviewId);
+            if (target) {
+              target.yours = rawUser;
+              target.mastered = false;
+              target.reviewedCount = (target.reviewedCount || 0) + 1;
+            }
+          } else {
+            errorHistory.unshift({
+              id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              type: currentQ.type,
+              yours: rawUser,
+              ans: currentQ.displayAnswer,
+              question: { ...currentQ },
+              mastered: false,
+              reviewedCount: 0,
+              createdAt: Date.now()
+            });
+          }
         }
         checkedThisQ = true;
         updateStats();
+        renderErrors();
         saveState();
       }
 
       if (isMatch) {
+        const extraOk = masteredJustNow ? " 🎉 <strong>错题已斩！</strong>" : "";
         fb.className = "feedback ok";
-        fb.innerHTML = `<strong>✅ 正确！</strong> 标准答案：<code>${escapeHtml(currentQ.displayAnswer)}</code>（再按 <kbd>Enter</kbd> 进入下一题）
+        fb.innerHTML = `<strong>✅ 正确！</strong>${extraOk} 标准答案：<code>${escapeHtml(currentQ.displayAnswer)}</code>（再按 <kbd>Enter</kbd> 进入下一题）
           <div class="transcript">录音原文：${escapeHtml(currentQ.tts)}</div>`;
       } else {
         let extraTip = "";
@@ -1056,16 +1279,51 @@
     }
 
     function renderErrors() {
+      const pendingCount = getPendingMistakes().length;
+      const badge = document.getElementById("reviewPendingCount");
+      if (badge) badge.textContent = String(pendingCount);
+
       const el = document.getElementById("errorLog");
-      el.innerHTML = errorHistory.slice(0, 20).map(item => `
-        <div class="log-item">
-          <div>
-            <span style="color:var(--muted)">[${escapeHtml(item.type)}]</span>
-            你写：<span class="tag-err">${escapeHtml(item.yours)}</span>
+      const onlyPending = document.getElementById("onlyPendingToggle")?.checked;
+      const hideAns = document.getElementById("hideAnsToggle")?.checked;
+      const inReviewMode = Boolean(activeReviewId) || currentMode === "review";
+
+      const list = onlyPending ? errorHistory.filter(x => !x.mastered) : errorHistory;
+      if (list.length === 0) {
+        el.innerHTML = `<div style="color:var(--muted); padding:10px 4px; font-size:0.83rem;">${
+          errorHistory.length === 0 ? "暂无错题记录。答错的题目会自动保存在这里，随时点击重练。" : "当前筛选下暂无待复习错题，已全部斩光！"
+        }</div>`;
+        return;
+      }
+
+      el.innerHTML = list.slice(0, 50).map(item => {
+        const isCurrent = item.id === activeReviewId;
+        const shouldMask = hideAns && inReviewMode && !(isCurrent && checkedThisQ);
+        const ansHtml = shouldMask
+          ? `<span class="masked-ans" title="复习模式下已隐藏，作答后自动显示">••••••</span>`
+          : `<span class="tag-ok">${escapeHtml(item.ans)}</span>`;
+        const statusPill = item.mastered
+          ? `<span class="status-pill done">已斩</span>`
+          : `<span class="status-pill pending">待复习</span>`;
+        return `
+          <div class="log-item ${isCurrent ? "reviewing" : ""} ${item.mastered ? "mastered" : ""}" data-review-id="${escapeHtml(item.id)}" title="点击立即重听复习这道题">
+            <div class="log-main">
+              <div>
+                ${statusPill}<span style="color:var(--muted)">[${escapeHtml(item.type)}]</span>
+              </div>
+              <div style="margin-top:2px;">
+                你写：<span class="tag-err">${escapeHtml(item.yours)}</span>
+                <span style="color:var(--muted); margin:0 4px;">|</span>
+                正解：${ansHtml}
+              </div>
+            </div>
+            <div class="log-actions">
+              <button class="mini-btn" data-action="review" data-id="${escapeHtml(item.id)}">🔊 重练</button>
+              <button class="mini-btn danger" data-action="delete" data-id="${escapeHtml(item.id)}" title="移除此条">✕</button>
+            </div>
           </div>
-          <div>正解：<span class="tag-ok">${escapeHtml(item.ans)}</span></div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function loadVoices() {
@@ -1134,6 +1392,7 @@
     document.getElementById("showAnswerBtn").addEventListener("click", () => {
       if (!currentQ) return;
       checkedThisQ = true;
+      renderErrors();
       const fb = document.getElementById("feedbackBox");
       fb.className = "feedback info";
       fb.innerHTML = `<strong>👁 标准答案：</strong> <code>${escapeHtml(currentQ.displayAnswer)}</code>（按 <kbd>Enter</kbd> 或点「换一题」继续）
@@ -1158,14 +1417,38 @@
       }
     });
 
+    document.getElementById("errorLog").addEventListener("click", e => {
+      const delBtn = e.target.closest('button[data-action="delete"]');
+      if (delBtn) {
+        e.stopPropagation();
+        deleteMistake(delBtn.dataset.id);
+        return;
+      }
+      const reviewBtn = e.target.closest('button[data-action="review"]');
+      if (reviewBtn) {
+        e.stopPropagation();
+        reviewMistake(reviewBtn.dataset.id, true);
+        return;
+      }
+      const row = e.target.closest(".log-item[data-review-id]");
+      if (row) {
+        reviewMistake(row.dataset.reviewId, true);
+      }
+    });
+
+    document.getElementById("hideAnsToggle").addEventListener("change", renderErrors);
+    document.getElementById("onlyPendingToggle").addEventListener("change", renderErrors);
+
     document.getElementById("clearLogBtn").addEventListener("click", () => {
       stats = { total: 0, correct: 0, streak: 0 };
       errorHistory = [];
       charMistakes = {};
+      activeReviewId = null;
       saveState();
       updateStats();
       renderErrors();
       renderWeakSummary();
+      if (currentMode === "review") nextQuestion(false);
     });
 
     loadState();
